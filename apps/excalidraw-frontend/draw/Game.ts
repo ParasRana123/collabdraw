@@ -39,7 +39,7 @@ export class Game {
             this.contextMenu.addEventListener("click" , this.handleContextMenuClick);
         }
         this.canvas.addEventListener("contextmenu" , this.handleRightClick);
-        document.addEventListener("click", () => this.hideContextMenu());
+        document.addEventListener("click", this.handleDocumentClick);
 
         const deleteBtn = document.getElementById("delete-btn");
         if(deleteBtn) {
@@ -47,8 +47,47 @@ export class Game {
         }
     }
 
+    private handleDocumentClick = () => {
+        this.hideContextMenu();
+    }
+
+    private getCanvasPoint(e: MouseEvent) {
+        const rect = this.canvas.getBoundingClientRect();
+        return {
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+        };
+    }
+
+    destroy() {
+        this.canvas.removeEventListener("mousedown", this.handleMouseDown);
+        this.canvas.removeEventListener("mousemove", this.handleMouseMove);
+        this.canvas.removeEventListener("mouseup", this.handleMouseUp);
+        this.canvas.removeEventListener("click", this.handleShapeClick);
+        this.canvas.removeEventListener("contextmenu", this.handleRightClick);
+        document.removeEventListener("click", this.handleDocumentClick);
+        if (this.contextMenu) {
+            this.contextMenu.removeEventListener("click", this.handleContextMenuClick);
+        }
+        const deleteBtn = document.getElementById("delete-btn");
+        if (deleteBtn) {
+            deleteBtn.removeEventListener("click", this.handleDeleteShape);
+        }
+        this.socket.onmessage = null;
+    }
+
     handleDeleteShape = () => {
-        console.log("Delete shape function...");
+        if (this.selectedShapeIndex == null) return;
+        const shape = this.Shape[this.selectedShapeIndex];
+        if (shape?.id == null) return;
+        this.socket.send(
+            JSON.stringify({
+                type: "delete_shape",
+                roomId: this.roomId,
+                shape: JSON.stringify({ id: shape.id }),
+            })
+        );
+        this.selectedShapeIndex = null;
     }
 
     async fetchShapes() {
@@ -112,6 +151,8 @@ export class Game {
                 this.Shape = [];
                 this.selectedShapeIndex = null;
                 this.drawShape();
+            } else if(data.type === "error") {
+                console.error("WebSocket backend error:", data.message);
             }
         }
     }
@@ -124,23 +165,24 @@ export class Game {
     }
 
     handleMouseDown = (e: MouseEvent) => {
-        console.log("mouse down trigger");
+        if (e.button !== 0) return;
+        const point = this.getCanvasPoint(e);
         this.clicked = true;
-        this.startX = e.clientX;
-        this.startY = e.clientY;
+        this.startX = point.x;
+        this.startY = point.y;
 
         if(this.S_shape === "doodle") {
             this.ctx.beginPath();
-            this.prevX = e.clientX;
-            this.prevY = e.clientY;
+            this.prevX = point.x;
+            this.prevY = point.y;
         }
     }
 
     handleMouseMove = (e: MouseEvent) => {
-        console.log("mouse move trigger");
         if(this.clicked) {
-            this.width = e.clientX - this.startX;
-            this.height = e.clientY - this.startY;
+            const point = this.getCanvasPoint(e);
+            this.width = point.x - this.startX;
+            this.height = point.y - this.startY;
             this.drawShape();
             if(this.S_shape === "rect") {
                 this.ctx.strokeStyle = "white";
@@ -155,50 +197,52 @@ export class Game {
                 this.ctx.strokeStyle = "white";
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.startX , this.startY);
-                this.ctx.lineTo(e.clientX , e.clientY);
+                this.ctx.lineTo(point.x , point.y);
                 this.ctx.stroke();
             } else if(this.S_shape === "arrow") {
-                const dx = e.clientX - this.startX;
-                const dy = e.clientY - this.startY;
+                const dx = point.x - this.startX;
+                const dy = point.y - this.startY;
                 const angle = Math.atan2(dy , dx);
+                this.ctx.strokeStyle = "white";
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.startX , this.startY);
-                this.ctx.lineTo(e.clientX , e.clientY);
-                this.ctx.lineTo(e.clientX - this.headlen * Math.cos(angle - Math.PI / 6) , e.clientY - this.headlen * Math.sin(angle - Math.PI / 6))
-                this.ctx.moveTo(e.clientX , e.clientY);
-                this.ctx.lineTo(e.clientX - this.headlen * Math.cos(angle + Math.PI / 6) , e.clientY - this.headlen * Math.sin(angle + Math.PI / 6))
+                this.ctx.lineTo(point.x , point.y);
+                this.ctx.lineTo(point.x - this.headlen * Math.cos(angle - Math.PI / 6) , point.y - this.headlen * Math.sin(angle - Math.PI / 6))
+                this.ctx.moveTo(point.x , point.y);
+                this.ctx.lineTo(point.x - this.headlen * Math.cos(angle + Math.PI / 6) , point.y - this.headlen * Math.sin(angle + Math.PI / 6))
                 this.ctx.stroke();
             } else if(this.S_shape === "oval") {
                 this.ctx.strokeStyle = "white";
                 this.drawEllipse(this.startX , this.startY , this.width / 2 , this.height / 2);
             } else if(this.S_shape === "doodle") {
+                this.ctx.strokeStyle = "white";
                 this.ctx.lineCap = "round";
                 this.ctx.beginPath();
                 this.ctx.moveTo(this.prevX , this.prevY);
-                this.ctx.lineTo(e.clientX , e.clientY);
+                this.ctx.lineTo(point.x , point.y);
                 this.ctx.stroke();
-                this.Shape.push({ x: this.prevX , y: this.prevY , x2: e.clientX , y2: e.clientY , type: "line" });
+                this.Shape.push({ x: this.prevX , y: this.prevY , x1: point.x , y1: point.y , type: "line" });
                 this.socket.send(JSON.stringify({
                     type: "draw_shape",
                     roomId: this.roomId,
                     shape: JSON.stringify({
                         x: this.prevX,
                         y: this.prevY,
-                        x1: e.clientX,
-                        y1: e.clientY,
+                        x1: point.x,
+                        y1: point.y,
                         type: "line"
                     })
                 }))
-                this.prevX = e.clientX;
-                this.prevY = e.clientY;
+                this.prevX = point.x;
+                this.prevY = point.y;
             } else if(this.S_shape === "rhombus") {
                 this.ctx.strokeStyle = "white";
                 this.ctx.beginPath();
-                const midX = (this.startX + e.clientX) / 2;
-                const midY = (this.startY + e.clientY) / 2;
+                const midX = (this.startX + point.x) / 2;
+                const midY = (this.startY + point.y) / 2;
                 this.ctx.moveTo(midX , this.startY);
-                this.ctx.lineTo(e.clientX , midY);
-                this.ctx.lineTo(midX, e.clientY);
+                this.ctx.lineTo(point.x , midY);
+                this.ctx.lineTo(midX, point.y);
                 this.ctx.lineTo(this.startX, midY); 
                 this.ctx.closePath();
                 this.ctx.stroke();
@@ -207,8 +251,11 @@ export class Game {
     }
 
     handleMouseUp = (e: MouseEvent) => {
-      console.log("mouse up trigger");
+      if (!this.clicked) return;
       this.clicked = false;
+      const point = this.getCanvasPoint(e);
+      this.width = point.x - this.startX;
+      this.height = point.y - this.startY;
       if(this.S_shape === "rect") {
         this.socket.send(JSON.stringify({
           type : "draw_shape",
@@ -239,8 +286,8 @@ export class Game {
             shape: JSON.stringify({
                 x: this.startX,
                 y: this.startY,
-                x1: e.clientX,
-                y1: e.clientY,
+                x1: point.x,
+                y1: point.y,
                 type: "line"
             })
         }))
@@ -251,8 +298,8 @@ export class Game {
             shape: JSON.stringify({
                 x: this.startX,
                 y: this.startY,
-                x1: e.clientX,
-                y1: e.clientY,
+                x1: point.x,
+                y1: point.y,
                 headlen: this.headlen,
                 type: "arrow"
             })
@@ -271,18 +318,20 @@ export class Game {
         }))
       } else if(this.S_shape === "text") {
         const text = prompt("Enter text: ");
-        this.socket.send(JSON.stringify({
-            type: "draw_shape",
-            roomId: this.roomId,
-            shape: JSON.stringify({
-                x: e.clientX,
-                y: e.clientY,
-                text,
-                fontSize: 20,
-                color: "white",
-                type: "text"
-            })
-        }))
+        if (text) {
+          this.socket.send(JSON.stringify({
+              type: "draw_shape",
+              roomId: this.roomId,
+              shape: JSON.stringify({
+                  x: point.x,
+                  y: point.y,
+                  text,
+                  fontSize: 20,
+                  color: "white",
+                  type: "text"
+              })
+          }))
+        }
       } else if(this.S_shape === "doodle") {
         // this.ctx.stroke();
         // this.ctx.beginPath();
@@ -297,8 +346,8 @@ export class Game {
             shape: JSON.stringify({
                 x1: this.startX,
                 y1: this.startY,
-                x2: e.clientX,
-                y2: e.clientY,
+                x2: point.x,
+                y2: point.y,
                 type: "rhombus"
             })
         }))
@@ -512,17 +561,21 @@ export class Game {
     }
 
     private drawRoundedRect(x: number , y: number , width: number , height: number , radius: number = 10) {
-        const r = Math.min(radius, Math.abs(width) / 2, Math.abs(height) / 2);
+        const normX = width < 0 ? x + width : x;
+        const normY = height < 0 ? y + height : y;
+        const normW = Math.abs(width);
+        const normH = Math.abs(height);
+        const r = Math.min(radius, normW / 2, normH / 2);
         this.ctx.beginPath();
-        this.ctx.moveTo(x + r, y);
-        this.ctx.lineTo(x + width - r, y);
-        this.ctx.quadraticCurveTo(x + width, y, x + width, y + r);
-        this.ctx.lineTo(x + width, y + height - r);
-        this.ctx.quadraticCurveTo(x + width, y + height, x + width - r, y + height);
-        this.ctx.lineTo(x + r, y + height);
-        this.ctx.quadraticCurveTo(x, y + height, x, y + height - r);
-        this.ctx.lineTo(x, y + r);
-        this.ctx.quadraticCurveTo(x, y, x + r, y);
+        this.ctx.moveTo(normX + r, normY);
+        this.ctx.lineTo(normX + normW - r, normY);
+        this.ctx.quadraticCurveTo(normX + normW, normY, normX + normW, normY + r);
+        this.ctx.lineTo(normX + normW, normY + normH - r);
+        this.ctx.quadraticCurveTo(normX + normW, normY + normH, normX + normW - r, normY + normH);
+        this.ctx.lineTo(normX + r, normY + normH);
+        this.ctx.quadraticCurveTo(normX, normY + normH, normX, normY + normH - r);
+        this.ctx.lineTo(normX, normY + r);
+        this.ctx.quadraticCurveTo(normX, normY, normX + r, normY);
         this.ctx.closePath();
     }
 
@@ -558,11 +611,11 @@ export class Game {
     }
 
     drawShape() {
-        console.log("draw shape");
+        this.ctx.lineWidth = 1;
         this.ctx.clearRect(0 , 0 , this.canvas.width , this.canvas.height);
         this.ctx.fillStyle = "black";
         this.ctx.fillRect(0 , 0 , this.canvas.width , this.canvas.height);
-        this.Shape.map((item) => {
+        this.Shape.forEach((item) => {
             if(item.type === "rect") {
                 this.ctx.strokeStyle = "white";
                 this.drawRoundedRect(item.x, item.y, item.width, item.height, 10);
@@ -583,30 +636,31 @@ export class Game {
                 const dx = item.x1 - item.x;
                 const dy = item.y1 - item.y;
                 const angle = Math.atan2(dy , dx);
+                const headlen = item.headlen ?? this.headlen;
                 this.ctx.strokeStyle = "white";
                 this.ctx.beginPath();
                 this.ctx.moveTo(item.x , item.y);
                 this.ctx.lineTo(item.x1 , item.y1);
-                this.ctx.lineTo(item.x1 - item.headlen * Math.cos(angle - Math.PI / 6) , item.y1 - item.headlen * Math.sin(angle - Math.PI / 6))
+                this.ctx.lineTo(item.x1 - headlen * Math.cos(angle - Math.PI / 6) , item.y1 - headlen * Math.sin(angle - Math.PI / 6))
                 this.ctx.moveTo(item.x1 , item.y1);
-                this.ctx.lineTo(item.x1 - item.headlen * Math.cos(angle + Math.PI / 6) , item.y1 - item.headlen * Math.sin(angle + Math.PI / 6))
+                this.ctx.lineTo(item.x1 - headlen * Math.cos(angle + Math.PI / 6) , item.y1 - headlen * Math.sin(angle + Math.PI / 6))
                 this.ctx.stroke();
             } else if(item.type === "oval") {
-                this.ctx.strokeStyle ="white",
+                this.ctx.strokeStyle = "white";
                 this.drawEllipse(item.x , item.y , item.width / 2 , item.height / 2);
             } else if(item.type === "text") {
                 this.ctx.fillStyle = item.color || "white";
-                 this.ctx.font = `${item.fontSize || 20}px Arial`;
-                 this.ctx.textBaseline = "top",
-                 this.ctx.fillText(item.text , item.x , item.y);
+                this.ctx.font = `${item.fontSize || 20}px Arial`;
+                this.ctx.textBaseline = "top";
+                this.ctx.fillText(item.text , item.x , item.y);
             } else if(item.type === "rhombus") {
                 this.ctx.strokeStyle = "white";
                 this.drawDiamond(item.x1 , item.x2 , item.y1 , item.y2);
                 this.ctx.stroke();
             }
-        })
+        });
 
-        if(this.selectedShapeIndex != null) {
+        if(this.selectedShapeIndex != null && this.Shape[this.selectedShapeIndex]) {
             const shape = this.Shape[this.selectedShapeIndex];
             this.ctx.strokeStyle = "blue";
             this.ctx.lineWidth = 2;

@@ -23,7 +23,15 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
         })
       );
     };
-  }, []);
+
+    ws.onclose = () => {
+      setSocket((prev) => (prev === ws ? null : prev));
+    };
+
+    return () => {
+      ws.close();
+    };
+  }, [roomId]);
 
   const buttonStyle = (isActive: boolean) => ({
     padding: "10px",

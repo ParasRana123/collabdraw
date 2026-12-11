@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
 import { WS_URL } from "@/config";
 import { Canvas } from "./Canvas";
 import { CanvasLoader } from "./CanvasLoader";
+import { PromptBar } from "./PromptBar";
 
 export function RoomCanvas({ roomId }: { roomId: string }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const [socket, setSocket] = useState<WebSocket | null>(null);
   const [shape, setShape] = useState("null");
   const [shapesLoaded, setShapesLoaded] = useState(false);
@@ -162,6 +163,23 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
         >
           🗑
         </button>
+
+        <Link
+          href="/canvas"
+          style={{
+            marginLeft: "12px",
+            padding: "8px 12px",
+            borderRadius: "6px",
+            border: "1px solid #e9ecef",
+            fontSize: "13px",
+            fontWeight: 500,
+            color: "#333",
+            textDecoration: "none",
+          }}
+          title="Switch Room"
+        >
+          Room #{roomId}
+        </Link>
       </div>
 
       <div
@@ -195,6 +213,7 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
         S_shape={shape}
         onReady={() => setShapesLoaded(true)}
       />
+      <PromptBar roomId={roomId} socket={socket} />
     </div>
   );
 }

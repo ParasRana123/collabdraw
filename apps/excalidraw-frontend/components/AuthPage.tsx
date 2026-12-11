@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SignIn, SignUp } from "@clerk/nextjs";
 
 export function AuthPage({ isSignin }: { isSignin: boolean }) {
   const [mounted, setMounted] = useState(false);
@@ -10,23 +11,18 @@ export function AuthPage({ isSignin }: { isSignin: boolean }) {
   }, []);
 
   if (!mounted) {
-    return <div className="w-screen h-screen flex justify-center items-center" />;
+    return (
+      <div className="min-h-screen w-screen flex justify-center items-center bg-gradient-to-br from-slate-50 via-white to-indigo-50" />
+    );
   }
 
   return (
-    <div className="w-screen h-screen flex justify-center items-center">
-      <div className="p-4 m-2 bg-white rounded">
-        <div className="p-2">
-          <input type="text" placeholder="Email" />
-        </div>
-        <div className="p-2">
-          <input type="password" placeholder="Password" />
-        </div>
-
-        <div className="pt-2">
-          <button onClick={() => {}}>{isSignin ? "Sign In" : "Sign Up"}</button>
-        </div>
-      </div>
+    <div className="min-h-screen w-screen flex justify-center items-center bg-gradient-to-br from-slate-50 via-white to-indigo-50 p-4">
+      {isSignin ? (
+        <SignIn path="/signin" routing="path" signUpUrl="/signup" />
+      ) : (
+        <SignUp path="/signup" routing="path" signInUrl="/signin" />
+      )}
     </div>
   );
 }

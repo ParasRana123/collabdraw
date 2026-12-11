@@ -90,10 +90,15 @@ export class Game {
             const data = JSON.parse(event.data);
             console.log(data);
             if(data.type === "draw_shape") {
-                let shape = JSON.parse(data.shape);
-                shape.id = data.id;
-                this.Shape.push(shape);
-                this.drawShape();
+                try {
+                    const shape = typeof data.shape === "string" ? JSON.parse(data.shape) : data.shape;
+                    if (!shape || typeof shape !== "object") return;
+                    shape.id = data.id;
+                    this.Shape.push(shape);
+                    this.drawShape();
+                } catch (err) {
+                    console.error("Failed to parse incoming shape:", err);
+                }
             } else if(data.type === "delete_shape") {
                 this.Shape = this.Shape.filter((item) => {
                     if(item.id === data.id) {
@@ -102,6 +107,10 @@ export class Game {
                     }
                     return true;
                 });
+                this.drawShape();
+            } else if(data.type === "clear_room") {
+                this.Shape = [];
+                this.selectedShapeIndex = null;
                 this.drawShape();
             }
         }

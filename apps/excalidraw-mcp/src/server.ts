@@ -3,6 +3,9 @@ import { z } from "zod";
 import { drawShapeTool } from "./tools/drawShape.js";
 import { deleteShapeTool } from "./tools/deleteShape.js";
 import { listShapesTool } from "./tools/listShapes.js";
+import { drawDiagramTool } from "./tools/drawDiagram.js";
+import { clearCanvasTool } from "./tools/clearCanvas.js";
+import { createRoomTool, getRoomTool } from "./tools/rooms.js";
 
 export function createMcpServer(): McpServer {
   const server = new McpServer({
@@ -99,6 +102,125 @@ export function createMcpServer(): McpServer {
     },
     async ({ shapeId, roomId }) => {
       const result = await deleteShapeTool({ shapeId, roomId });
+
+      if (!result.success) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: result.message }],
+        };
+      }
+
+      return {
+        content: [{ type: "text", text: result.message }],
+      };
+    }
+  );
+
+  server.tool(
+    "draw_diagram",
+    "Draws multiple validated shapes in sequence in a collaborative CollabDraw room (ideal for flowcharts, architecture diagrams, and wireframes).",
+    {
+      roomId: z.string().describe("Numeric room ID for the collaborative session"),
+      shapes: z
+        .array(
+          z.object({
+            shape_type: z
+              .string()
+              .describe(
+                "Type of shape: rect | circle | oval | line | arrow | text | rhombus"
+              ),
+            params: z
+              .record(z.string(), z.any())
+              .describe("Parameters for the shape"),
+          })
+        )
+        .min(1)
+        .describe("Ordered list of shapes to draw on the canvas"),
+    },
+    async ({ roomId, shapes }) => {
+      const result = await drawDiagramTool({ roomId, shapes });
+
+      if (!result.success) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: result.message }],
+        };
+      }
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `${result.message}\nCreated IDs: ${
+              result.createdIds.length > 0 ? result.createdIds.join(", ") : "none"
+            }`,
+          },
+        ],
+      };
+    }
+  );
+
+  server.tool(
+    "clear_canvas",
+    "Removes all shapes from a collaborative CollabDraw room and updates connected canvases",
+    {
+      roomId: z.string().describe("Numeric room ID to clear"),
+    },
+    async ({ roomId }) => {
+      const result = await clearCanvasTool({ roomId });
+
+      if (!result.success) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: result.message }],
+        };
+      }
+
+      return {
+        content: [{ type: "text", text: result.message }],
+      };
+    }
+  );
+
+  server.tool(
+    "get_room",
+    "Looks up a collaborative CollabDraw room by its slug name and returns its numeric roomId",
+    {
+      slug: z.string().describe("Room slug / name"),
+    },
+    async ({ slug }) => {
+      const result = await getRoomTool({ slug });
+
+      if (!result.success) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: result.message }],
+        };
+      }
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: `${result.message}\n${JSON.stringify(result.room)}`,
+          },
+        ],
+      };
+    }
+  );
+
+  server.tool(
+    "create_room",
+    "Creates a new collaborative CollabDraw room and returns its numeric roomId",
+    {
+      name: z
+        .string()
+        .min(3)
+        .max(20)
+        .describe("Unique room name / slug (3-20 characters)"),
+    },
+    async ({ name }) => {
+      const result = await createRoomTool({ name });
 
       if (!result.success) {
         return {

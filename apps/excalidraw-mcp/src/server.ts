@@ -1,5 +1,9 @@
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import {
+  McpServer,
+  ResourceTemplate,
+} from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { SHAPES_REFERENCE } from "./schemas/shapes.js";
 import { drawShapeTool } from "./tools/drawShape.js";
 import { deleteShapeTool } from "./tools/deleteShape.js";
 import { listShapesTool } from "./tools/listShapes.js";
@@ -233,6 +237,79 @@ export function createMcpServer(): McpServer {
         content: [{ type: "text", text: result.message }],
       };
     }
+  );
+
+  server.resource(
+    "shapes-schema",
+    "collabdraw://shapes/schema",
+    {
+      description:
+        "Coordinate system and JSON schema reference for all CollabDraw canvas shapes",
+      mimeType: "application/json",
+    },
+    async (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "application/json",
+          text: JSON.stringify(SHAPES_REFERENCE, null, 2),
+        },
+      ],
+    })
+  );
+
+  server.resource(
+    "room-shapes",
+    new ResourceTemplate("collabdraw://room/{roomId}/shapes", {
+      list: undefined,
+    }),
+    {
+      description: "Current shapes stored in a collaborative CollabDraw room",
+      mimeType: "application/json",
+    },
+    async (uri, variables) => {
+      const rawRoomId = variables.roomId;
+      const roomId = Array.isArray(rawRoomId)
+        ? (rawRoomId[0] ?? "")
+        : (rawRoomId ?? "");
+      const result = await listShapesTool({ roomId });
+      return {
+        contents: [
+          {
+            uri: uri.href,
+            mimeType: "application/json",
+            text: JSON.stringify(result, null, 2),
+          },
+        ],
+      };
+    }
+  );
+
+  server.prompt(
+    "create_diagram",
+    "Guides the assistant to inspect existing canvas shapes and draw a clean, non-overlapping diagram in CollabDraw",
+    {
+      topic: z.string().describe("Diagram topic, flowchart, or architecture"),
+      roomId: z.string().describe("Target CollabDraw room ID"),
+    },
+    async ({ topic, roomId }) => ({
+      messages: [
+        {
+          role: "user",
+          content: {
+            type: "text",
+            text: [
+              `Draw a clear, well-spaced diagram for "${topic}" in CollabDraw room "${roomId}".`,
+              "",
+              "Steps:",
+              `1. Call list_shapes for roomId "${roomId}" to check existing shapes and avoid overlap.`,
+              "2. Lay out nodes on a clean grid (e.g., boxes 160x70 with >= 80px spacing) on the black canvas.",
+              "3. Use draw_diagram with rect/rhombus/circle/oval nodes, text labels centered inside nodes (fontSize 16-20, color 'white'), and arrow connectors between node edges.",
+            ].join("\n"),
+          },
+        },
+      ],
+    })
   );
 
   return server;

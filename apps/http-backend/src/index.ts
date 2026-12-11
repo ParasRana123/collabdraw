@@ -116,9 +116,14 @@ app.get("/chat/:roomId", async (req, res) => {
         res.status(400).json({ message: "Room ID is required" });
         return;
     }
+    const numericRoomId = parseInt(roomId, 10);
+    if (Number.isNaN(numericRoomId)) {
+        res.status(400).json({ shapes: [], message: "Room ID must be a number" });
+        return;
+    }
     const shapes = await prismaClient.shape.findMany({
         where: {
-            roomId: parseInt(roomId)
+            roomId: numericRoomId
         },
         include: {
             user: true,

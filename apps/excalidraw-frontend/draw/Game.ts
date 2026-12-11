@@ -20,18 +20,22 @@ export class Game {
     private selectedShapeIndex: number | null = null;
     private clipboardShape: any = null;
     private contextMenu: HTMLElement | null = null; 
+    private onReady?: () => void;
 
-    constructor(canvas: HTMLCanvasElement, S_shape: string, roomId: string , socket: WebSocket) {
+    constructor(canvas: HTMLCanvasElement, S_shape: string, roomId: string , socket: WebSocket, onReady?: () => void) {
         this.canvas = canvas;
         this.ctx = canvas.getContext("2d")!;
         this.roomId = roomId;
         this.socket = socket;
         this.S_shape = S_shape;
         this.clicked = false;
+        this.onReady = onReady;
         if(this.ctx) {
             this.fetchShapes();
             this.init();
             this.initHandlers();
+        } else {
+            this.onReady?.();
         }
 
         this.contextMenu = document.getElementById("context-menu");
@@ -91,10 +95,13 @@ export class Game {
     }
 
     async fetchShapes() {
-        console.log("Fetching shapes: ");
-        const shapes = await getExistingShapes(this.roomId);
-        this.Shape = shapes;
-        this.drawShape();
+        try {
+            const shapes = await getExistingShapes(this.roomId);
+            this.Shape = shapes;
+            this.drawShape();
+        } finally {
+            this.onReady?.();
+        }
     }
 
     drawEllipse(x: number , y: number , radiusX: number , radiusY: number) {

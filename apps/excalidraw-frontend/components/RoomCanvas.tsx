@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { WS_URL } from "@/config";
 import { Canvas } from "./Canvas";
+import { CanvasLoader } from "./CanvasLoader";
 
 export function RoomCanvas({ roomId }: { roomId: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [socket, setSocket] = useState<WebSocket | null>(null);
   const [shape, setShape] = useState("null");
+  const [shapesLoaded, setShapesLoaded] = useState(false);
 
   useEffect(() => {
+    setShapesLoaded(false);
     const ws = new WebSocket(
       `${WS_URL}?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjQsImlhdCI6MTc2MjAyMTMwNH0.-lKfeHPLxYPy2NpRLr2Wz0f6uak9qKhmYUYAwn7gLD8`
     );
@@ -52,11 +55,22 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   });
 
   if (!socket) {
-    return <div>Connecting to the server...</div>;
+    return (
+      <CanvasLoader
+        title="Connecting to Canvas..."
+        subtitle={`Joining collaborative room #${roomId}`}
+      />
+    );
   }
 
   return (
     <div>
+      {!shapesLoaded && (
+        <CanvasLoader
+          title="Loading Canvas..."
+          subtitle="Fetching existing shapes and preparing board"
+        />
+      )}
       <div
         style={{
           padding: "10px 16px",
@@ -175,7 +189,12 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
         </div>
       </div>
 
-      <Canvas roomId={roomId} socket={socket} S_shape={shape} />
+      <Canvas
+        roomId={roomId}
+        socket={socket}
+        S_shape={shape}
+        onReady={() => setShapesLoaded(true)}
+      />
     </div>
   );
 }

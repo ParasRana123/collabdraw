@@ -8,11 +8,18 @@ import {
   SignUpButton,
   UserButton,
 } from "@clerk/nextjs";
-import { Pencil, Users, Zap, Shield, ArrowRight, Menu, X } from "lucide-react";
+import { Pencil, Users, Zap, Shield, ArrowRight, Menu, X, Loader2 } from "lucide-react";
+import { CanvasLoader } from "@/components/CanvasLoader";
 
 export default function Home() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isOpeningCanvas, setIsOpeningCanvas] = useState(false);
+
+  const handleOpenCanvasClick = () => {
+    setIsMenuOpen(false);
+    setIsOpeningCanvas(true);
+  };
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -95,9 +102,11 @@ export default function Home() {
             <Show when="signed-in">
               <Link
                 href="/canvas/1"
-                className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
+                onClick={handleOpenCanvasClick}
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
               >
-                Open Canvas
+                {isOpeningCanvas && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isOpeningCanvas ? "Opening Canvas..." : "Open Canvas"}
               </Link>
               <UserButton />
             </Show>
@@ -153,10 +162,11 @@ export default function Home() {
             <Show when="signed-in">
               <Link
                 href="/canvas/1"
-                onClick={() => setIsMenuOpen(false)}
-                className="block w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-semibold text-center"
+                onClick={handleOpenCanvasClick}
+                className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-semibold text-center"
               >
-                Open Canvas
+                {isOpeningCanvas && <Loader2 className="w-4 h-4 animate-spin" />}
+                {isOpeningCanvas ? "Opening Canvas..." : "Open Canvas"}
               </Link>
               <div className="pt-2">
                 <UserButton />
@@ -212,10 +222,20 @@ export default function Home() {
               <Show when="signed-in">
                 <Link
                   href="/canvas/1"
+                  onClick={handleOpenCanvasClick}
                   className="group bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-200 flex items-center gap-2"
                 >
-                  Open Canvas
-                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  {isOpeningCanvas ? (
+                    <>
+                      <Loader2 className="w-5 h-5 animate-spin" />
+                      Opening Canvas...
+                    </>
+                  ) : (
+                    <>
+                      Open Canvas
+                      <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                    </>
+                  )}
                 </Link>
               </Show>
             </div>
@@ -298,9 +318,11 @@ export default function Home() {
             <Show when="signed-in">
               <Link
                 href="/canvas/1"
-                className="inline-block bg-white text-indigo-600 px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200"
+                onClick={handleOpenCanvasClick}
+                className="inline-flex items-center gap-2 bg-white text-indigo-600 px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200"
               >
-                Open Canvas
+                {isOpeningCanvas && <Loader2 className="w-5 h-5 animate-spin" />}
+                {isOpeningCanvas ? "Opening Canvas..." : "Open Canvas"}
               </Link>
             </Show>
           </div>
@@ -322,6 +344,12 @@ export default function Home() {
           <p className="text-sm">&copy; 2025 Excalidraw. All rights reserved.</p>
         </div>
       </footer>
+      {isOpeningCanvas && (
+        <CanvasLoader
+          title="Opening Canvas..."
+          subtitle="Loading your collaborative whiteboard"
+        />
+      )}
     </div>
   );
 }

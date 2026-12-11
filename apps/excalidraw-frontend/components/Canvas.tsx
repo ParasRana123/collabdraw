@@ -6,15 +6,22 @@ export function Canvas({
   roomId,
   socket,
   S_shape,
+  onReady,
 }: {
   roomId: string;
   socket: WebSocket;
   S_shape: string;
+  onReady?: () => void;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<Game | null>(null);
   const initialShapeRef = useRef(S_shape);
+  const onReadyRef = useRef(onReady);
   const size = useWindowSize();
+
+  useEffect(() => {
+    onReadyRef.current = onReady;
+  }, [onReady]);
 
   useEffect(() => {
     initialShapeRef.current = S_shape;
@@ -25,7 +32,9 @@ export function Canvas({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const g = new Game(canvas, initialShapeRef.current, roomId, socket);
+    const g = new Game(canvas, initialShapeRef.current, roomId, socket, () => {
+      onReadyRef.current?.();
+    });
     gameRef.current = g;
 
     return () => {

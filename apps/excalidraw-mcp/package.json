@@ -1,34 +1,43 @@
 {
   "name": "excalidraw_mcp",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "build/index.js",
   "type": "module",
   "bin": {
-    "draw_shape": "./build/index.js"
+    "excalidraw-mcp": "./build/index.js"
   },
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "dev": "tsc -w",
+    "start": "node build/index.js",
+    "start:http": "node build/index.js --http",
+    "check-types": "tsc --noEmit",
+    "test": "node --test build/tests/*.test.js"
   },
   "files": [
     "build"
   ],
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "mcp",
+    "excalidraw",
+    "collabdraw",
+    "model-context-protocol"
+  ],
+  "author": "ParasRana123",
   "license": "ISC",
-  "description": "",
+  "description": "Model Context Protocol (MCP) server for CollabDraw / Excalidraw collaborative whiteboard",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.20.2",
-    "@types/dotenv": "^8.2.3",
-    "@types/typescript": "^2.0.0",
     "axios": "^1.13.1",
     "dotenv": "^16.4.5",
-    "typescript": "^5.9.3",
+    "express": "^5.1.0",
     "ws": "^8.18.3",
     "zod": "^4.1.12"
   },
   "devDependencies": {
-    "@types/axios": "^0.14.4",
+    "@types/express": "^5.0.3",
     "@types/node": "^24.9.2",
-    "@types/ws": "^8.18.1"
+    "@types/ws": "^8.18.1",
+    "typescript": "^5.9.3"
   }
 }

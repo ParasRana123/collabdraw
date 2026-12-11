@@ -6,6 +6,18 @@ import { WS_URL } from "@/config";
 import { Canvas } from "./Canvas";
 import { CanvasLoader } from "./CanvasLoader";
 import { PromptBar } from "./PromptBar";
+import { ThemeToggle } from "./ThemeToggle";
+
+const TOOL_BUTTONS = [
+  { id: "rect", label: "▭", title: "Rectangle" },
+  { id: "circle", label: "○", title: "Circle" },
+  { id: "line", label: "╱", title: "Line" },
+  { id: "arrow", label: "→", title: "Arrow" },
+  { id: "oval", label: "⬭", title: "Oval" },
+  { id: "text", label: "T", title: "Text" },
+  { id: "doodle", label: "✎", title: "Draw" },
+  { id: "rhombus", label: "◇", title: "Diamond" },
+] as const;
 
 export function RoomCanvas({ roomId }: { roomId: string }) {
   const [socket, setSocket] = useState<WebSocket | null>(null);
@@ -37,24 +49,6 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
     };
   }, [roomId]);
 
-  const buttonStyle = (isActive: boolean) => ({
-    padding: "10px",
-    margin: "0 2px",
-    border: isActive ? "2px solid #6965db" : "1px solid #e9ecef",
-    borderRadius: "6px",
-    backgroundColor: isActive ? "#f5f5ff" : "white",
-    color: "#1e1e1e",
-    cursor: "pointer",
-    transition: "all 0.2s",
-    fontSize: "18px",
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "40px",
-    height: "40px",
-    boxShadow: "0 1px 3px rgba(0,0,0,0.1)",
-  });
-
   if (!socket) {
     return (
       <CanvasLoader
@@ -65,121 +59,54 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
   }
 
   return (
-    <div>
+    <div className="min-h-screen bg-black">
       {!shapesLoaded && (
         <CanvasLoader
           title="Loading Canvas..."
           subtitle="Fetching existing shapes and preparing board"
         />
       )}
-      <div
-        style={{
-          padding: "10px 16px",
-          backgroundColor: "#ffffff",
-          borderBottom: "1px solid #e9ecef",
-          display: "flex",
-          justifyContent: "center", 
-          alignItems: "center",
-          gap: "6px",
-          height: "60px",
-          boxShadow: "0 1px 2px rgba(0,0,0,0.05)",
-        }}
-      >
-        <button
-          style={buttonStyle(shape === "rect")}
-          onClick={() => setShape(shape !== "rect" ? "rect" : "null")}
-          title="Rectangle"
-        >
-          ▭
-        </button>
-        <button
-          style={buttonStyle(shape === "circle")}
-          onClick={() => setShape(shape !== "circle" ? "circle" : "null")}
-          title="Circle"
-        >
-          ○
-        </button>
-        <button
-          style={buttonStyle(shape === "line")}
-          onClick={() => setShape(shape !== "line" ? "line" : "null")}
-          title="Line"
-        >
-          ╱
-        </button>
-        <button
-          style={buttonStyle(shape === "arrow")}
-          onClick={() => setShape(shape !== "arrow" ? "arrow" : "null")}
-          title="Arrow"
-        >
-          →
-        </button>
-        <button
-          style={buttonStyle(shape === "oval")}
-          onClick={() => setShape(shape !== "oval" ? "oval" : "null")}
-          title="Oval"
-        >
-          ⬭
-        </button>
-        <button
-          style={buttonStyle(shape === "text")}
-          onClick={() => setShape(shape !== "text" ? "text" : "null")}
-          title="Text"
-        >
-          T
-        </button>
-        <button
-          style={buttonStyle(shape === "doodle")}
-          onClick={() => setShape(shape !== "doodle" ? "doodle" : "null")}
-          title="Draw"
-        >
-          ✎
-        </button>
-        <button
-          style={buttonStyle(shape === "rhombus")}
-          onClick={() => setShape(shape !== "rhombus" ? "rhombus" : "null")}
-          title="Diamond"
-        >
-          ◇
-        </button>
 
-        <div
-          style={{
-            width: "1px",
-            height: "30px",
-            backgroundColor: "#e9ecef",
-            margin: "0 8px",
-          }}
-        />
+      <div className="h-[60px] px-4 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-800 flex items-center justify-center gap-1.5 shadow-sm transition-colors duration-200">
+        {TOOL_BUTTONS.map((tool) => {
+          const isActive = shape === tool.id;
+          return (
+            <button
+              key={tool.id}
+              suppressHydrationWarning
+              onClick={() => setShape(shape !== tool.id ? tool.id : "null")}
+              title={tool.title}
+              className={`w-10 h-10 inline-flex items-center justify-center rounded-md text-lg transition-all cursor-pointer shadow-xs ${
+                isActive
+                  ? "border-2 border-indigo-600 dark:border-indigo-400 bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-200"
+                  : "border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-slate-100 hover:border-indigo-400"
+              }`}
+            >
+              {tool.label}
+            </button>
+          );
+        })}
+
+        <div className="w-px h-7 bg-gray-200 dark:bg-slate-700 mx-2" />
 
         <button
-          style={{
-            ...buttonStyle(false),
-            backgroundColor: "#ff6b6b",
-            color: "white",
-            border: "1px solid #ff5252",
-          }}
           id="delete-btn"
+          suppressHydrationWarning
           title="Delete"
+          className="w-10 h-10 inline-flex items-center justify-center rounded-md text-lg bg-red-500 hover:bg-red-600 text-white border border-red-600 cursor-pointer shadow-xs transition-colors"
         >
           🗑
         </button>
 
         <Link
           href="/canvas"
-          style={{
-            marginLeft: "12px",
-            padding: "8px 12px",
-            borderRadius: "6px",
-            border: "1px solid #e9ecef",
-            fontSize: "13px",
-            fontWeight: 500,
-            color: "#333",
-            textDecoration: "none",
-          }}
           title="Switch Room"
+          className="ml-2 px-3 py-2 rounded-md border border-gray-200 dark:border-slate-700 bg-gray-50 dark:bg-slate-800 text-xs font-medium text-gray-700 dark:text-slate-200 hover:border-indigo-500 dark:hover:border-indigo-400 transition-colors"
         >
           Room #{roomId}
         </Link>
+
+        <ThemeToggle className="ml-1" />
       </div>
 
       <div
@@ -196,13 +123,25 @@ export function RoomCanvas({ roomId }: { roomId: string }) {
           width: "120px",
         }}
       >
-        <div className="menu-item" data-action="cut" style={{ padding: "8px", cursor: "pointer" }}>
+        <div
+          className="menu-item"
+          data-action="cut"
+          style={{ padding: "8px", cursor: "pointer" }}
+        >
           ✂️ Cut
         </div>
-        <div className="menu-item" data-action="copy" style={{ padding: "8px", cursor: "pointer" }}>
+        <div
+          className="menu-item"
+          data-action="copy"
+          style={{ padding: "8px", cursor: "pointer" }}
+        >
           📋 Copy
         </div>
-        <div className="menu-item" data-action="paste" style={{ padding: "8px", cursor: "pointer" }}>
+        <div
+          className="menu-item"
+          data-action="paste"
+          style={{ padding: "8px", cursor: "pointer" }}
+        >
           📎 Paste
         </div>
       </div>

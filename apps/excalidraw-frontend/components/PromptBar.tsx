@@ -119,11 +119,11 @@ export function PromptBar({
           type="button"
           suppressHydrationWarning
           onClick={() => setIsCollapsed(false)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900/95 text-white border border-slate-700 shadow-xl hover:border-indigo-500 transition-colors text-sm font-medium cursor-pointer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 shadow-xl hover:border-indigo-500 transition-colors text-sm font-medium cursor-pointer"
         >
-          <Sparkles className="w-4 h-4 text-indigo-400" />
+          <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           AI Prompt
-          <ChevronUp className="w-4 h-4 text-slate-400" />
+          <ChevronUp className="w-4 h-4 text-gray-400 dark:text-slate-400" />
         </button>
       </div>
     );
@@ -131,9 +131,9 @@ export function PromptBar({
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[min(94vw,760px)]">
-      <div className="bg-slate-900/95 backdrop-blur-md border border-slate-700/90 rounded-2xl shadow-2xl p-3 text-white">
+      <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-gray-200 dark:border-slate-700/90 rounded-2xl shadow-2xl p-3 text-gray-900 dark:text-white transition-colors duration-200">
         <div className="flex items-center justify-between gap-2 mb-2 px-1">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-indigo-300">
+          <div className="flex items-center gap-1.5 text-xs font-medium text-indigo-600 dark:text-indigo-300">
             <Sparkles className="w-3.5 h-3.5" />
             Prompt to Draw (Room #{roomId})
           </div>
@@ -141,7 +141,7 @@ export function PromptBar({
             type="button"
             suppressHydrationWarning
             onClick={() => setIsCollapsed(true)}
-            className="text-slate-400 hover:text-white transition-colors p-0.5 cursor-pointer"
+            className="text-gray-400 dark:text-slate-400 hover:text-gray-700 dark:hover:text-white transition-colors p-0.5 cursor-pointer"
             title="Minimize prompt bar"
           >
             <ChevronDown className="w-4 h-4" />
@@ -156,7 +156,7 @@ export function PromptBar({
             placeholder='Try: "draw a square of side 100 at the distance of 200 from the center"'
             suppressHydrationWarning
             disabled={isSubmitting}
-            className="flex-1 bg-slate-800/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+            className="flex-1 bg-gray-50 dark:bg-slate-800/90 border border-gray-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
           />
           <button
             type="submit"
@@ -181,7 +181,7 @@ export function PromptBar({
               suppressHydrationWarning
               disabled={isSubmitting}
               onClick={() => setPrompt(example)}
-              className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white border border-slate-700 transition-colors cursor-pointer"
+              className="text-xs px-2.5 py-1 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 hover:text-gray-900 dark:hover:text-white border border-gray-200 dark:border-slate-700 transition-colors cursor-pointer"
             >
               {example}
             </button>
@@ -191,7 +191,9 @@ export function PromptBar({
         {status && (
           <p
             className={`mt-2 px-1 text-xs ${
-              status.type === "error" ? "text-red-400" : "text-emerald-400"
+              status.type === "error"
+                ? "text-red-600 dark:text-red-400"
+                : "text-emerald-600 dark:text-emerald-400"
             }`}
           >
             {status.text}

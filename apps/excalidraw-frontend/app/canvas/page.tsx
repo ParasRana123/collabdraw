@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { ArrowLeft, ArrowRight, Hash, Loader2, Pencil, Sparkles } from "lucide-react";
 import { CanvasLoader } from "@/components/CanvasLoader";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const QUICK_ROOMS = ["1", "2", "3", "4"];
 
@@ -39,26 +40,27 @@ export default function JoinRoomPage() {
   };
 
   return (
-    <div className="font-sans min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 flex flex-col">
-      <header className="w-full border-b border-gray-200/70 bg-white/80 backdrop-blur-lg">
+    <div className="font-sans min-h-screen bg-gradient-to-br from-slate-50 via-white to-indigo-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 flex flex-col transition-colors duration-200">
+      <header className="w-full border-b border-gray-200/70 dark:border-slate-800 bg-white/80 dark:bg-slate-950/80 backdrop-blur-lg">
         <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <div className="w-9 h-9 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-lg flex items-center justify-center">
               <Pencil className="w-5 h-5 text-white" />
             </div>
-            <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+            <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
               Excalidraw
             </span>
           </Link>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 hover:text-indigo-600 transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
               Back Home
             </Link>
+            <ThemeToggle />
             <Show when="signed-in">
               <UserButton />
             </Show>
@@ -66,7 +68,7 @@ export default function JoinRoomPage() {
               <SignInButton mode="modal">
                 <button
                   suppressHydrationWarning
-                  className="text-sm font-medium text-indigo-600 hover:text-indigo-700 cursor-pointer"
+                  className="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 cursor-pointer"
                 >
                   Sign In
                 </button>
@@ -77,15 +79,15 @@ export default function JoinRoomPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-gray-200 p-8">
+        <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-xl border border-gray-200 dark:border-slate-800 p-8">
           <div className="w-12 h-12 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-white mb-5">
             <Hash className="w-6 h-6" />
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
             Join a Collaborative Room
           </h1>
-          <p className="text-sm text-gray-600 mb-6">
+          <p className="text-sm text-gray-600 dark:text-slate-400 mb-6">
             Enter a numeric Room ID to join an existing board or start a fresh
             collaborative canvas.
           </p>
@@ -94,7 +96,7 @@ export default function JoinRoomPage() {
             <div>
               <label
                 htmlFor="roomId"
-                className="block text-sm font-medium text-gray-700 mb-1.5"
+                className="block text-sm font-medium text-gray-700 dark:text-slate-300 mb-1.5"
               >
                 Room ID
               </label>
@@ -110,7 +112,7 @@ export default function JoinRoomPage() {
                   }}
                   placeholder="e.g. 1"
                   suppressHydrationWarning
-                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition-all"
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-gray-900 dark:text-white placeholder:text-gray-400 dark:placeholder:text-slate-500 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 dark:focus:ring-indigo-500/30 outline-none transition-all"
                   autoFocus
                 />
                 <button
@@ -118,14 +120,14 @@ export default function JoinRoomPage() {
                   suppressHydrationWarning
                   onClick={handleRandomRoom}
                   title="Generate random Room ID"
-                  className="px-3.5 py-3 rounded-xl border border-gray-300 text-gray-700 hover:border-indigo-500 hover:text-indigo-600 transition-colors inline-flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                  className="px-3.5 py-3 rounded-xl border border-gray-300 dark:border-slate-700 text-gray-700 dark:text-slate-200 hover:border-indigo-500 dark:hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors inline-flex items-center gap-1.5 text-sm font-medium cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   New
                 </button>
               </div>
               {error && (
-                <p className="mt-2 text-sm text-red-600" role="alert">
+                <p className="mt-2 text-sm text-red-600 dark:text-red-400" role="alert">
                   {error}
                 </p>
               )}
@@ -151,8 +153,8 @@ export default function JoinRoomPage() {
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-gray-100">
-            <p className="text-xs font-medium uppercase tracking-wider text-gray-500 mb-3">
+          <div className="mt-6 pt-6 border-t border-gray-100 dark:border-slate-800">
+            <p className="text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-slate-400 mb-3">
               Quick Join
             </p>
             <div className="grid grid-cols-4 gap-2">
@@ -166,7 +168,7 @@ export default function JoinRoomPage() {
                     setRoomId(id);
                     joinRoom(id);
                   }}
-                  className="py-2 rounded-lg border border-gray-200 text-sm font-medium text-gray-700 hover:border-indigo-500 hover:bg-indigo-50 hover:text-indigo-700 transition-colors cursor-pointer disabled:opacity-60"
+                  className="py-2 rounded-lg border border-gray-200 dark:border-slate-700 text-sm font-medium text-gray-700 dark:text-slate-200 hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   Room {id}
                 </button>

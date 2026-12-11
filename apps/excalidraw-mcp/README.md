@@ -41,6 +41,7 @@ pnpm --filter excalidraw_mcp run start:http
 | --- | --- |
 | `draw_shape` | Draws a validated shape (`rect`, `circle`, `oval`, `line`, `arrow`, `text`, `rhombus`) into a room |
 | `draw_diagram` | Validates and draws a batch of shapes in sequence for flowcharts and architecture diagrams |
+| `draw_from_prompt` | Parses a natural-language drawing prompt (e.g. `"draw a square of side 100 at distance 200 from center"`) and draws it |
 | `list_shapes` | Lists all shapes in a room with their DB IDs and coordinates |
 | `delete_shape` | Deletes a shape by numeric ID from a room |
 | `clear_canvas` | Removes all shapes from a room and broadcasts the update to connected canvases |

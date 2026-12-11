@@ -22,6 +22,7 @@ test("McpServer exposes all tools with JSON schema properties, resources, and pr
       "create_room",
       "delete_shape",
       "draw_diagram",
+      "draw_from_prompt",
       "draw_shape",
       "get_room",
       "list_shapes",

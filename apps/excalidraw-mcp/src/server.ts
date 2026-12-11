@@ -10,6 +10,7 @@ import { listShapesTool } from "./tools/listShapes.js";
 import { drawDiagramTool } from "./tools/drawDiagram.js";
 import { clearCanvasTool } from "./tools/clearCanvas.js";
 import { createRoomTool, getRoomTool } from "./tools/rooms.js";
+import { drawFromPromptTool } from "./tools/drawFromPrompt.js";
 
 export function createMcpServer(): McpServer {
   const server = new McpServer({
@@ -225,6 +226,42 @@ export function createMcpServer(): McpServer {
     },
     async ({ name }) => {
       const result = await createRoomTool({ name });
+
+      if (!result.success) {
+        return {
+          isError: true,
+          content: [{ type: "text", text: result.message }],
+        };
+      }
+
+      return {
+        content: [{ type: "text", text: result.message }],
+      };
+    }
+  );
+
+  server.tool(
+    "draw_from_prompt",
+    "Parses a natural-language drawing prompt (e.g. 'draw a square of side 100 at distance 200 from center') and draws the resulting shapes in a CollabDraw room",
+    {
+      prompt: z.string().describe("Natural-language drawing instruction"),
+      roomId: z.string().describe("Numeric room ID for the collaborative session"),
+      canvasWidth: z
+        .number()
+        .optional()
+        .describe("Optional canvas width (default 1200)"),
+      canvasHeight: z
+        .number()
+        .optional()
+        .describe("Optional canvas height (default 720)"),
+    },
+    async ({ prompt, roomId, canvasWidth, canvasHeight }) => {
+      const result = await drawFromPromptTool({
+        prompt,
+        roomId,
+        canvasWidth,
+        canvasHeight,
+      });
 
       if (!result.success) {
         return {

@@ -101,7 +101,7 @@ export default function Home() {
             </Show>
             <Show when="signed-in">
               <Link
-                href="/canvas/1"
+                href="/canvas"
                 onClick={handleOpenCanvasClick}
                 className="inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200"
               >
@@ -161,7 +161,7 @@ export default function Home() {
             </Show>
             <Show when="signed-in">
               <Link
-                href="/canvas/1"
+                href="/canvas"
                 onClick={handleOpenCanvasClick}
                 className="flex items-center justify-center gap-2 w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2.5 rounded-lg font-semibold text-center"
               >
@@ -221,7 +221,7 @@ export default function Home() {
               </Show>
               <Show when="signed-in">
                 <Link
-                  href="/canvas/1"
+                  href="/canvas"
                   onClick={handleOpenCanvasClick}
                   className="group bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-200 flex items-center gap-2"
                 >
@@ -317,7 +317,7 @@ export default function Home() {
             </Show>
             <Show when="signed-in">
               <Link
-                href="/canvas/1"
+                href="/canvas"
                 onClick={handleOpenCanvasClick}
                 className="inline-flex items-center gap-2 bg-white text-indigo-600 px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-200"
               >
@@ -347,7 +347,7 @@ export default function Home() {
       {isOpeningCanvas && (
         <CanvasLoader
           title="Opening Canvas..."
-          subtitle="Loading your collaborative whiteboard"
+          subtitle="Loading room selector"
         />
       )}
     </div>
